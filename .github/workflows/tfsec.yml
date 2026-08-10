@@ -1,0 +1,33 @@
+name: Terraform Security Scan (tfsec)
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  tfsec:
+    name: Run tfsec SAST Scanner
+    runs-on: ubuntu-latest
+    
+    permissions:
+      contents: read
+      security-events: write # Required to upload SARIF results to GitHub Security tab
+      actions: read          # Required for GitHub code scanning status checks
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Run tfsec SAST Scanner
+        uses: tfsec/tfsec-action@v1
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          sarif_file: tfsec.sarif # Instructs tfsec to generate a SARIF report
+
+      - name: Upload SARIF file to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v3
+        if: always() # Ensures upload runs even if tfsec finds security flaws and fails the step
+        with:
+          sarif_file: tfsec.sarif
