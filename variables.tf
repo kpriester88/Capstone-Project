@@ -19,5 +19,5 @@ variable "subnet_cidr" {
 variable "trusted_ssh_ip" {
   type        = string
   description = "Trusted administrative IP address allowed for SSH access (CIDR notation)"
-  default     = "203.0.113.50/32" 
+  default     = "203.0.113.50/32"
 }
